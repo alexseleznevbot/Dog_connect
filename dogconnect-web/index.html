@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>DogConnect — Город в лапе у вашей собаки</title>
+	<meta name="description" content="DogConnect — экосистема для владельцев собак: карта, друзья для прогулок, профиль питомца." />
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FF914D' d='M9 10c1.7 0 3-1.8 3-4S10.7 2 9 2 6 3.8 6 6s1.3 4 3 4zm14 0c1.7 0 3-1.8 3-4s-1.3-4-3-4-3 1.8-3 4 1.3 4 3 4zM5 18c2.2 0 4-2.2 4-5s-1.8-5-4-5-4 2.2-4 5 1.8 5 4 5zm22 0c2.2 0 4-2.2 4-5s-1.8-5-4-5-4 2.2-4 5 1.8 5 4 5zM16 30c6 0 11-3.6 11-8 0-3-2.6-5.6-6.4-7 .2-1.6-1.4-3-3.6-3s-3.8 1.4-3.6 3C7.6 16.4 5 19 5 22c0 4.4 5 8 11 8z'/%3E%3C/svg%3E" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="./assets/css/styles.css" />
+	<!-- Leaflet CSS -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+	<div id="app" class="app">
+		<!-- Global language switcher -->
+		<button id="langSwitcher" class="lang-switcher" aria-label="Switch language">RU</button>
+
+		<!-- Welcome Screen -->
+		<section id="screen-welcome" class="screen active">
+			<header class="header">
+				<div class="logo">
+					<span class="logo-mark">🐾</span>
+					<span class="logo-text">DogConnect</span>
+				</div>
+			</header>
+
+			<div class="welcome-hero">
+				<div class="cloud cloud-1"></div>
+				<div class="cloud cloud-2"></div>
+				<div class="city-silhouette"></div>
+				<div class="hero-dog" aria-hidden="true">🐕</div>
+			</div>
+
+			<div class="welcome-content">
+				<h1 data-i18n="welcome.title">Город в лапе у вашей собаки</h1>
+				<p class="subtitle" data-i18n="welcome.subtitle">A city in your dog's paw</p>
+				<div class="actions">
+					<button id="btn-start-register" class="btn btn-primary" data-i18n="welcome.register">Регистрация</button>
+					<button id="btn-start-login" class="btn btn-ghost" data-i18n="welcome.login">Вход</button>
+				</div>
+				<p class="hint" data-i18n="welcome.hint">Двухъязычный прототип RU/EN. Нажмите на 🌐 для смены языка.</p>
+			</div>
+		</section>
+
+		<!-- Registration: Step 1 (Owner) -->
+		<section id="screen-register-owner" class="screen">
+			<header class="subheader">
+				<button class="icon-btn" id="owner-back">←</button>
+				<h2 data-i18n="register.ownerTitle">Регистрация — Владелец</h2>
+			</header>
+			<form id="form-owner" class="form">
+				<label class="field">
+					<span data-i18n="register.ownerName">Имя владельца</span>
+					<input name="ownerName" type="text" required placeholder="Иван" />
+				</label>
+				<label class="field">
+					<span>Email</span>
+					<input name="email" type="email" required placeholder="name@example.com" />
+				</label>
+				<label class="field">
+					<span data-i18n="register.password">Пароль</span>
+					<input name="password" type="password" required placeholder="••••••••" />
+				</label>
+				<label class="field">
+					<span data-i18n="register.ownerPhoto">Фото (по желанию)</span>
+					<input name="ownerPhoto" type="file" accept="image/*" />
+				</label>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary" data-i18n="common.next">Далее</button>
+				</div>
+			</form>
+		</section>
+
+		<!-- Registration: Step 2 (Pet) -->
+		<section id="screen-register-pet" class="screen">
+			<header class="subheader">
+				<button class="icon-btn" id="pet-back">←</button>
+				<h2 data-i18n="register.petTitle">Регистрация — Питомец</h2>
+			</header>
+			<form id="form-pet" class="form">
+				<label class="field">
+					<span data-i18n="register.dogName">Имя собаки</span>
+					<input name="dogName" type="text" required placeholder="Рэкс" />
+				</label>
+				<label class="field">
+					<span data-i18n="register.breed">Порода</span>
+					<input name="breed" type="text" required placeholder="Корги кардиган / Бультерьер" />
+				</label>
+				<label class="field">
+					<span data-i18n="register.age">Возраст</span>
+					<input name="age" type="number" min="0" max="30" step="1" required placeholder="3" />
+				</label>
+				<fieldset class="field gender">
+					<legend data-i18n="register.gender">Пол</legend>
+					<div class="gender-options">
+						<button type="button" class="chip" data-gender="male">
+							<span class="chip-emoji">🐕♂</span>
+							<span data-i18n="register.male">Мальчик</span>
+						</button>
+						<button type="button" class="chip" data-gender="female">
+							<span class="chip-emoji">🐕♀</span>
+							<span data-i18n="register.female">Девочка</span>
+						</button>
+					</div>
+					<input type="hidden" name="gender" required />
+				</fieldset>
+				<label class="field">
+					<span data-i18n="register.dogPhoto">Фото собаки</span>
+					<input name="dogPhoto" type="file" accept="image/*" />
+				</label>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary" data-i18n="common.finish">Завершить</button>
+				</div>
+			</form>
+		</section>
+
+		<!-- Post-Registration Greeting -->
+		<section id="screen-greeting" class="screen">
+			<div class="greeting-card">
+				<div class="mascot">
+					<!-- Simple mascot with wagging tail -->
+					<svg class="dog-mascot" viewBox="0 0 200 140" width="220" height="154" aria-hidden="true">
+						<defs>
+							<linearGradient id="fur" x1="0" x2="1">
+								<stop offset="0%" stop-color="#FFD580" />
+								<stop offset="100%" stop-color="#FF914D" />
+							</linearGradient>
+						</defs>
+						<g transform="translate(20,20)">
+							<!-- body -->
+							<ellipse cx="80" cy="70" rx="70" ry="40" fill="url(#fur)" />
+							<!-- head -->
+							<circle cx="150" cy="55" r="28" fill="#FFF8F0" stroke="#6D4C41" stroke-width="3" />
+							<!-- ear -->
+							<path d="M142 32 l-10 -18 l18 10 z" fill="#6D4C41" />
+							<!-- eye -->
+							<circle cx="158" cy="55" r="4" fill="#6D4C41" />
+							<!-- nose -->
+							<circle cx="168" cy="62" r="3" fill="#6D4C41" />
+							<!-- tail -->
+							<g id="tail" class="tail">
+								<path d="M15 70 q-20 -10 -25 -25" fill="none" stroke="#6D4C41" stroke-width="6" stroke-linecap="round" />
+							</g>
+						</g>
+					</svg>
+				</div>
+				<h2 class="greeting-title" id="greetingTitle">Добро пожаловать!</h2>
+				<p class="greeting-sub" data-i18n="greeting.subtitle">Готовы к прогулке и открытиям?</p>
+				<button id="btn-go-home" class="btn btn-primary" data-i18n="greeting.start">Начать</button>
+			</div>
+		</section>
+
+		<!-- Home (Map) -->
+		<section id="screen-home" class="screen">
+			<header class="header home">
+				<div class="logo small">
+					<span class="logo-mark">🐾</span>
+					<span class="logo-text">DogConnect</span>
+				</div>
+				<nav class="home-nav">
+					<button class="pill active" data-tab="map" data-i18n="home.mapTab">Карта</button>
+					<button class="pill" data-tab="people" data-i18n="home.peopleTab">Ищу компанию</button>
+					<button class="pill" data-tab="profile" data-i18n="home.profileTab">Профиль</button>
+				</nav>
+			</header>
+			<div class="map-wrap">
+				<div class="map-controls">
+					<label>
+						<select id="filterSelect">
+							<option value="all" data-i18n="filters.all">Все категории</option>
+							<option value="vet" data-i18n="filters.vet">Ветклиника</option>
+							<option value="pharmacy" data-i18n="filters.pharmacy">Аптека</option>
+							<option value="grooming" data-i18n="filters.grooming">Груминг</option>
+							<option value="shop" data-i18n="filters.shop">Зоомагазин</option>
+							<option value="park" data-i18n="filters.park">Парк</option>
+							<option value="dogpark" data-i18n="filters.dogpark">Собачья площадка</option>
+							<option value="cafe" data-i18n="filters.cafe">Dog-friendly кафе</option>
+							<option value="hotel" data-i18n="filters.hotel">Отель/загород</option>
+						</select>
+					</label>
+				</div>
+				<div id="map" role="application" aria-label="map"></div>
+				<button id="btn-walking" class="btn-fab" data-i18n="home.walking">Я на прогулке</button>
+				<button id="btn-add-place" class="btn-fab secondary" title="add" data-i18n="home.addPlace">Добавить место</button>
+			</div>
+		</section>
+
+		<!-- People (Find buddies) -->
+		<section id="screen-people" class="screen">
+			<header class="subheader">
+				<button class="icon-btn" id="people-back">←</button>
+				<h2 data-i18n="people.title">Ищу компанию</h2>
+			</header>
+			<ul id="people-list" class="people-list"></ul>
+		</section>
+
+		<!-- Profile -->
+		<section id="screen-profile" class="screen">
+			<header class="subheader">
+				<button class="icon-btn" id="profile-back">←</button>
+				<h2 data-i18n="profile.title">Профиль</h2>
+			</header>
+			<div class="profile-card" id="profileCard"></div>
+			<div class="form-actions" style="text-align:center;margin-top:10px;">
+				<button id="edit-profile" class="btn btn-ghost" data-i18n="profile.edit">Редактировать</button>
+			</div>
+		</section>
+
+		<!-- Add Place -->
+		<section id="screen-add-place" class="screen">
+			<header class="subheader">
+				<button class="icon-btn" id="addplace-back">←</button>
+				<h2 data-i18n="addplace.title">Добавить место</h2>
+			</header>
+			<div class="add-map-wrap">
+				<div id="map-add" aria-label="select location"></div>
+			</div>
+			<form id="form-add-place" class="form">
+				<label class="field">
+					<span data-i18n="addplace.name">Название</span>
+					<input name="name" type="text" required placeholder="Например, Ветклиника №1" />
+				</label>
+				<label class="field">
+					<span data-i18n="addplace.category">Категория</span>
+					<select name="category" required>
+						<option value="vet" data-i18n="filters.vet">Ветклиника</option>
+						<option value="pharmacy" data-i18n="filters.pharmacy">Аптека</option>
+						<option value="grooming" data-i18n="filters.grooming">Груминг</option>
+						<option value="shop" data-i18n="filters.shop">Зоомагазин</option>
+						<option value="park" data-i18n="filters.park">Парк</option>
+						<option value="dogpark" data-i18n="filters.dogpark">Собачья площадка</option>
+						<option value="cafe" data-i18n="filters.cafe">Dog-friendly кафе</option>
+						<option value="hotel" data-i18n="filters.hotel">Отель/загород</option>
+					</select>
+				</label>
+				<label class="field">
+					<span data-i18n="addplace.desc">Описание</span>
+					<input name="desc" type="text" placeholder="Кратко о месте" />
+				</label>
+				<label class="field">
+					<span data-i18n="addplace.coords">Координаты</span>
+					<input name="coords" type="text" readonly placeholder="Нажмите на карту" />
+				</label>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary" data-i18n="addplace.save">Сохранить</button>
+				</div>
+			</form>
+		</section>
+	</div>
+
+	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+	<!-- Leaflet JS -->
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+	<script src="./assets/js/app.js"></script>
+</body>
+</html>
